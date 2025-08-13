@@ -1,0 +1,886 @@
+/*
+ * Stylesheet for the modern metronome UI
+ *
+ * The goal of this stylesheet is to emulate the sleek, futuristic look
+ * of the reference design provided by the user. The interface is built
+ * around a single card with rounded corners, soft gradients and subtle
+ * glows. Controls are grouped logically and sized generously for a
+ * touch‑friendly experience. A single accent colour ties the whole
+ * design together. Feel free to tweak the CSS variables below to
+ * customise the palette.
+ */
+
+/* Root variables for colours and sizing */
+:root {
+  /* Couleur d'accent principale : turquoise pour les contrôles interactifs */
+  --accent-color: #00d4ff;
+  --accent-color-light: rgba(0, 212, 255, 0.6);
+  /* Couleurs pour l'anneau du cadran (dégradé violet/turquoise) */
+  --ring-start: #00b5de;
+  --ring-end: #b300ec;
+  /* Arrière‑plan global plus sombre pour s'approcher du design original */
+  --bg-start: #0b0c0e;
+  --bg-end: #13161b;
+  /* Couleurs du panneau (carte) : un dégradé subtil du gris foncé au noir */
+  --card-bg-start: #1a1c20;
+  --card-bg-end: #0d0e11;
+  --text-primary: #f5f5f5;
+  --text-secondary: #777b88;
+  --input-bg: #26282f;
+  --input-border: #343742;
+  /* Reduce the default circular button size for the mobile layout */
+  --button-size: 56px;
+  --radius: 30px;
+  --transition-speed: 0.25s;
+
+  /* Additional variables for the plugin-like appearance */
+  --knob-bg-start: #15171c;
+  --knob-bg-end: #0e1014;
+  --led-active: #00c769;
+  --led-inactive: #4d515a;
+  --waveform-bar-color: rgba(255, 255, 255, 0.8);
+  --waveform-bar-height-min: 20%;
+  --waveform-bar-height-max: 100%;
+
+  /* Couleur de l'aiguille du cadran (blanche comme dans la référence) */
+  --pointer-color: #ffffff;
+}
+
+/* Global reset and layout */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  /* Utilise Futura si disponible pour se rapprocher de la typographie du design */
+  font-family: "Futura", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Permet de faire défiler la page pour afficher toute la carte s'il y a dépassement */
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Slightly increase the base font size for better legibility in the plugin design */
+  font-size: 16px;
+}
+
+/* Card container */
+.metronome-card {
+  /* Adjust the width of the card for a mobile footprint (390px width) */
+  width: 390px;
+  /* Reduce padding so elements fit comfortably on a tall mobile screen */
+  padding: 24px 20px 28px;
+  border-radius: 32px;
+  /* Keep the same soft gradient and shadows as the original design */
+  background: linear-gradient(180deg, var(--card-bg-start), var(--card-bg-end));
+  box-shadow:
+    12px 12px 28px rgba(0, 0, 0, 0.7),
+    -12px -12px 28px rgba(255, 255, 255, 0.02),
+    inset 8px 8px 14px rgba(0, 0, 0, 0.55),
+    inset -8px -8px 14px rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Reduce vertical gaps between groups to conserve space */
+  gap: 16px;
+  position: relative;
+  /* Lower the margin at the top to center the card on mobile screens */
+  margin-top: 40px;
+}
+
+/* Header */
+.metronome-card .card-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* Dial container and dial */
+.dial-container {
+  width: 180px;
+  height: 180px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dial {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #2b2f3e 0%, #1c1e29 70%);
+  /* Remove explicit border; ring will be added via pseudo-element */
+  box-shadow: inset 10px 10px 20px rgba(0, 0, 0, 0.7), inset -10px -10px 20px rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* Removed original dial::after pseudo-element ring. A new tick ring is defined later. */
+
+/* Bars inside the dial; static for now */
+.bars {
+  /* Masquer les barres internes du cadran dans cette version du design */
+  display: none;
+}
+
+.bars span {
+  display: block;
+  width: 6px;
+  background: var(--accent-color);
+  border-radius: 3px;
+  transition: height var(--transition-speed) ease;
+}
+
+/* Group containers */
+.group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* BPM slider */
+.bpm-group .bpm-slider-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bpm-group input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--input-bg);
+  outline: none;
+}
+
+/* Slider track fill using background gradient and dynamic size (for WebKit) */
+.bpm-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  cursor: pointer;
+  box-shadow: 0 0 8px var(--accent-color-light);
+  transition: transform var(--transition-speed);
+}
+
+.bpm-group input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  cursor: pointer;
+  box-shadow: 0 0 8px var(--accent-color-light);
+  border: none;
+}
+
+.bpm-group span#bpm-value {
+  font-size: 1.1rem;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Options group layout */
+.options-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.option-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Duration group */
+.duration-group .duration-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Style pour l'affichage numérique du compte à rebours */
+.digital-group {
+  display: flex;
+  justify-content: center;
+}
+
+.digital-countdown {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  padding: 8px 0;
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  color: var(--accent-color);
+  user-select: none;
+}
+
+/* Contrôles du rythme (beat, note et afficheur de mesure) */
+.beat-btn,
+.note-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--accent-color);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background var(--transition-speed), transform var(--transition-speed);
+}
+
+/* Stylisation du champ de saisie du nombre de temps par mesure (beat) */
+.beat-input {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--accent-color);
+  font-size: 1rem;
+  text-align: center;
+  padding: 6px 0;
+  box-shadow: none;
+  transition: background var(--transition-speed), transform var(--transition-speed);
+}
+
+.beat-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 5px var(--accent-color-light);
+}
+
+.beat-input::-webkit-outer-spin-button,
+.beat-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.beat-input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.beat-btn:active,
+.note-btn:active {
+  transform: scale(0.95);
+}
+
+.measure-display {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--accent-color);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 1px;
+  user-select: none;
+}
+
+/* Groupe Masquage : alignement vertical et styles des sous-options */
+.mask-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mask-group select {
+  width: 100%;
+}
+
+.mask-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.duration-group input[type="number"] {
+  width: 60px;
+}
+
+/* Sound group select */
+.sound-group select {
+  width: 100%;
+}
+
+/* Styling for all selects and inputs */
+select, input[type="number"], input[type="text"] {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color var(--transition-speed);
+}
+
+select:hover, input[type="number"]:hover, input[type="text"]:hover {
+  border-color: var(--accent-color);
+}
+
+select:focus, input[type="number"]:focus, input[type="text"]:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 5px var(--accent-color-light);
+}
+
+/* Buttons */
+.circle-btn {
+  width: var(--button-size);
+  height: var(--button-size);
+  border-radius: 50%;
+  border: 1px solid var(--input-border);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  /* Fond sombre uniforme inspiré du bouton Stop, sans effet 3D */
+  background: var(--input-bg);
+  color: var(--accent-color);
+  box-shadow: none;
+  transition: background var(--transition-speed), transform var(--transition-speed);
+}
+
+.circle-btn:active {
+  transform: scale(0.95);
+}
+
+.play-btn {
+  color: var(--accent-color);
+}
+
+.stop-btn {
+  color: #ff4d6d;
+}
+
+.circle-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Bottom buttons container */
+.bottom-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  margin-top: 10px;
+  /* S'assurer que les boutons de lecture/arrêt apparaissent au-dessus des autres éléments pour interagir correctement */
+  position: relative;
+  z-index: 2;
+}
+
+/* Countdown display */
+#countdown-label {
+  /* Le compte à rebours n'est plus affiché entre les boutons */
+  display: none;
+}
+
+/* Presets group */
+.presets-group h2 {
+  font-size: 1rem;
+  margin: 0;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+
+.presets-group .preset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.presets-group input[type="text"] {
+  flex: 1;
+}
+
+.small-btn {
+  background: linear-gradient(145deg, #2a2d3b, #3a3e51);
+  color: var(--accent-color);
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background var(--transition-speed), box-shadow var(--transition-speed), transform var(--transition-speed);
+  box-shadow:
+    4px 4px 8px rgba(0, 0, 0, 0.6),
+    -4px -4px 8px rgba(255, 255, 255, 0.05),
+    inset 2px 2px 4px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.05);
+}
+
+.small-btn:hover {
+  background: #00c3e8;
+}
+
+.small-btn:active {
+  transform: scale(0.95);
+}
+
+.small-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* ========================= */
+/*   Plugin-style additions   */
+/* ========================= */
+
+/* Section contenant le cadran et ses libellés. Elle possède une bordure
+   supérieure concave pour accueillir le cadran en surplomb du bandeau supérieur. */
+.knob-section {
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Less top padding on mobile so the tempo display sits closer to the top bar */
+  /* Remove almost all top padding to eliminate the blank space above the tempo display */
+  padding-top: 20px;
+  /* Reduce the radius of the concave top edge so it fits within the mobile width */
+  /* Match the corner radius of the top bar to avoid a large concave area */
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  background: linear-gradient(180deg, #191c21, #111318);
+  box-shadow: none;
+  margin-top: 0;
+  z-index: 2;
+}
+
+/* Section contenant les contrôles après le cadran */
+.controls-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* Top bar inspired by the "DELE" design */
+.top-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  /* Large bottom radius to create the concave shape embracing the knob */
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  /* Le bandeau supérieur a uniquement de petites bordures inférieures. La concavité est gérée par la section du cadran. */
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  /* Bandeau supérieur légèrement plus clair pour se distinguer du panneau principal */
+  background: linear-gradient(180deg, #191c21, #111318);
+  box-shadow:
+    inset 6px 6px 12px rgba(0, 0, 0, 0.6),
+    inset -6px -6px 12px rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+  padding-top: 12px;
+  padding-bottom: 10px;
+
+  /* Positionnement relatif pour gérer la superposition avec la section du cadran */
+  position: relative;
+  z-index: 1;
+}
+
+/* Container for the neon diodes indicating beats */
+.diodes-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 6px;
+  /* height intentionally small so the diodes fit neatly under the icon */
+  min-height: 18px;
+  pointer-events: none;
+}
+
+/* Individual diode squares */
+.diode {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #2a2d36;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0),
+    0 0 24px 6px rgba(255, 255, 255, 0),
+    0 0 80px 24px rgba(255, 255, 255, 0);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+/* Partial beat (normal beat) glow */
+.diode.partial {
+  background: var(--accent-color-light);
+  box-shadow:
+    0 0 6px var(--accent-color-light),
+    0 0 24px 6px rgba(0, 212, 255, 0.4),
+    0 0 80px 24px rgba(0, 212, 255, 0.2);
+}
+
+/* Downbeat (first beat) full glow */
+.diode.downbeat {
+  background: var(--accent-color);
+  box-shadow:
+    0 0 8px var(--accent-color),
+    0 0 32px 8px rgba(0, 212, 255, 0.8),
+    0 0 96px 32px rgba(0, 212, 255, 0.6);
+  transform: scale(1.1);
+}
+
+/* Top bar first row (icon and title on the left, RF placeholder on the right) */
+.top-bar-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mic-icon {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.app-title {
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.top-right {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Status row showing the tempo and the active/inactive LED */
+.status-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.reduction {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.reduction-label {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reduction-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+#bpm-display {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Override and reposition the status indicator when placed inside the top bar */
+.status-row .status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  position: static;
+  margin-left: auto;
+  pointer-events: none;
+}
+
+/* LED indicator for running state */
+.led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--led-inactive);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Waveform container at the top */
+.top-waveform {
+  /* supprimé : l'ancien conteneur de forme d'onde n'est plus utilisé */
+}
+
+/* Resize the dial container to match the plugin look */
+/* Resize the dial container to be more prominent as in the reference */
+.dial-container {
+  /* Slightly reduce the dial size to better fit within a 390px‑wide card */
+  width: 200px;
+  height: 200px;
+  position: absolute;
+  /* Raise the dial so it integrates nicely with the top bar on mobile */
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* New dial appearance */
+/* Main knob appearance */
+.dial {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* Subtle radial gradient to simulate the volume knob shading */
+  /* Subtil dégradé radial pour un volume knob réaliste : clair en haut‑gauche, sombre en bas‑droit */
+  background: radial-gradient(circle at 30% 30%, #2d2f36 0%, #111317 80%);
+  box-shadow:
+    inset 8px 8px 16px rgba(0, 0, 0, 0.6),
+    inset -8px -8px 16px rgba(255, 255, 255, 0.03);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: visible;
+}
+
+/* Radial dotted ring around the dial */
+.dial::before {
+  /* Désactivé : le cercle de points est maintenant généré via des éléments */
+  display: none;
+}
+
+/* Outer glow ring */
+.dial::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.7);
+  z-index: -3;
+}
+
+/* Pointer (needle) inside the dial */
+.pointer {
+  position: absolute;
+  /* Adjust needle size for the smaller dial */
+  top: 12px;
+  left: 50%;
+  transform-origin: 50% 100%;
+  width: 4px;
+  height: 90px;
+  background: var(--pointer-color);
+  border-radius: 2px;
+  box-shadow: none;
+  /* The needle points upward at the minimum rotation; rotated via JS */
+  transform: rotate(-135deg);
+}
+
+/* Ring of dots around the dial */
+.dots-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.dots-ring span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  /* 60 points : chaque index avance de 6° (360/60). La translation gère le rayon de l'anneau */
+  transform: rotate(calc(var(--i) * 6deg)) translate(0, -150px);
+}
+
+/* Premier tiers de l'anneau (sur 60 points) en surbrillance */
+.dots-ring span:nth-child(-n+18) {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Premier tiers de l'anneau (sur 60 points) en surbrillance */
+.dots-ring span:nth-child(-n+18) {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Labels beneath the dial */
+.dial-labels {
+  /* Masquer les libellés sous le cadran pour épurer l'interface */
+  display: none;
+}
+
+.label-main {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.label-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Default status indicator styling (when not overridden by status-row) */
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+/* Tap tempo button */
+/* Bouton Tap Tempo aplati, comme le bouton Stop : fond sombre, bord fin et pas d'ombre */
+.tap-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--accent-color);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background var(--transition-speed), transform var(--transition-speed);
+}
+
+.tap-btn:active {
+  transform: scale(0.95);
+}
+
+/* ========== Tempo display (replacing the knob) ========== */
+/* Container for the large BPM number and the vertical scale */
+.tempo-display {
+  /* Center the number horizontally within its container */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+/* Large BPM number */
+.tempo-main {
+  /* Futuristic styling inspired by the reference screenshot */
+  font-size: 3.5rem;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  font-family: "Futura", "Segoe UI", Tahoma, sans-serif;
+  color: var(--text-primary);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
+}
+
+/* Small unit (bpm) displayed below or beside the number */
+.tempo-unit {
+  /* Position the unit label below the main number and center it */
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+/* Vertical dotted scale for tempo indicator */
+.vertical-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 160px;
+  margin-left: 8px;
+  padding: 4px 0;
+}
+
+.vertical-scale span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.2s;
+}
+
+/* Active dots on the vertical scale take on the accent colour */
+.vertical-scale span.active {
+  background: var(--accent-color);
+}
+
+/* The tempo bar has been removed; only the numeric tempo is displayed */
+
+/* Hide group titles that may duplicate the label text */
+.group h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+/* Branding en bas de la carte, espacement large entre les lettres */
+.branding {
+  /* Masquer la marque en bas pour coller au design minimaliste */
+  display: none;
+}

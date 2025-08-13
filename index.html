@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Web Metronome</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="metronome-card">
+      <!-- Bandeau supérieur inspiré du design "DELE" -->
+        <div class="top-bar">
+        <!-- Ligne supérieure simplifiée : seule l'icône micro est conservée (les libellés ont été retirés) -->
+        <div class="top-bar-row">
+          <div class="top-left">
+            <span class="mic-icon">🎤</span>
+          </div>
+          <!-- Nous supprimons l'indicateur RF en haut à droite pour épurer l'interface -->
+        </div>
+        <!-- Container for square neon diodes that indicate the beats in the measure -->
+        <div id="diodes-container" class="diodes-container"></div>
+        <!-- Ligne inférieure avec l'affichage du tempo et le statut LED -->
+        <div class="status-row">
+          <div class="reduction">
+            <!-- Affichage du BPM actuel -->
+            <span class="reduction-label">Tempo</span>
+            <span class="reduction-value"><span id="bpm-display">120</span> bpm</span>
+          </div>
+          <div class="status-indicator">
+            <span id="active-led" class="led"></span>
+            <span id="status-text">Ready</span>
+          </div>
+        </div>
+      </div>
+      <!-- Section dédiée au cadran, intégrée dans une zone concave -->
+      <div class="knob-section">
+        <!-- Tempo display inspired by the second design: large number with vertical scale -->
+        <div class="tempo-display">
+          <div id="tempo-main" class="tempo-main">120</div>
+          <div class="tempo-unit">bpm</div>
+          <!-- No vertical bar: the tempo number stands alone -->
+        </div>
+      </div>
+      <!-- Section des contrôles : tempo, subdivisions, durée, son, boutons, compte à rebours et presets -->
+      <div class="controls-section">
+        <!-- Groupe pour le tempo avec curseur et bouton Tap -->
+        <div class="group bpm-group">
+          <label for="bpm">Tempo</label>
+          <div class="bpm-slider-wrapper">
+            <input type="range" id="bpm" min="30" max="300" value="120" />
+            <span id="bpm-value">120</span>
+            <!-- Bouton Tap Tempo pour ajuster le BPM en tapant -->
+            <button id="tap-tempo-btn" class="tap-btn" title="Tap tempo">Tap</button>
+          </div>
+        </div>
+        <!-- Groupe du rythme : nombre de temps par mesure (beat), affichage de la mesure et valeur de note -->
+        <div class="group options-group">
+          <!-- Entrée Beat : nombre de temps par mesure (modifiable via le clavier) -->
+          <div class="option-item beat-item">
+            <label for="beat-input">Beat</label>
+            <input id="beat-input" type="number" min="1" max="12" value="4" class="beat-input" />
+          </div>
+          <!-- Affichage numérique de la mesure (ex : 4/4) -->
+          <div class="option-item measure-item">
+            <div id="measure-display" class="measure-display">4/4</div>
+          </div>
+          <!-- Bouton Note : indique la valeur de la note (quart de note, croche, double croche) -->
+          <div class="option-item note-item">
+            <label for="note-btn">Note</label>
+            <button id="note-btn" class="note-btn">1/4</button>
+          </div>
+        </div>
+        <!-- Masking group relocated just after the rhythm options -->
+        <div class="group mask-group">
+          <label for="mask-mode">Masking</label>
+          <select id="mask-mode">
+            <option value="none">None</option>
+            <option value="random">Random</option>
+            <option value="cyclic">Cyclic</option>
+          </select>
+          <div class="mask-options" id="mask-probability-group" style="display: none;">
+            <label for="mask-probability">Probability</label>
+            <input type="number" id="mask-probability" min="0" max="1" step="0.05" value="0.5" />
+          </div>
+          <div class="mask-options" id="mask-pattern-group" style="display: none;">
+            <label for="mask-pattern">Pattern</label>
+            <input type="text" id="mask-pattern" value="1101" />
+          </div>
+        </div>
+
+        <!-- Duration group -->
+        <div class="group duration-group">
+          <label for="count-min">Duration (mm:ss)</label>
+          <div class="duration-inputs">
+            <input type="number" id="count-min" min="0" max="59" value="0" />
+            <span>:</span>
+            <input type="number" id="count-sec" min="0" max="59" value="30" />
+          </div>
+        </div>
+        <!-- Sound selection group -->
+        <div class="group sound-group">
+          <label for="sound-select">Sound</label>
+          <select id="sound-select">
+            <option value="sample">Beep (electronic)</option>
+            <option value="oscillator">Click (oscillator)</option>
+          </select>
+        </div>
+
+        <!-- Affichage numérique du compte à rebours (mm:ss) -->
+        <div class="group digital-group">
+          <div id="digital-countdown" class="digital-countdown">00:00</div>
+        </div>
+        <!-- Boutons principaux -->
+        <div class="bottom-buttons">
+          <!-- On conserve le bouton Stop mais on l'affiche en même temps que Start pour harmoniser le layout -->
+          <button id="start-btn" class="circle-btn play-btn">▶</button>
+          <button id="stop-btn" class="circle-btn stop-btn" disabled>■</button>
+        </div>
+        <!-- Presets area -->
+        <div class="group presets-group">
+          <h2>Presets</h2>
+          <div class="preset-row">
+            <input type="text" id="preset-name" placeholder="Preset name" />
+            <button id="save-preset-btn" class="small-btn">Save</button>
+          </div>
+          <div class="preset-row">
+            <label for="preset-select">Load</label>
+            <select id="preset-select">
+              <option value="">-- Select --</option>
+            </select>
+            <button id="delete-preset-btn" class="small-btn">Delete</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
